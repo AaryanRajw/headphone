@@ -1,101 +1,93 @@
-import Image from "next/image";
+"use client";
+
+import HeadphoneScroll from "@/components/HeadphoneScroll";
+import EchoLogo from "@/components/EchoLogo";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
+  });
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+  // Animation Transforms
+  // We want the logo to act as a fixed header
+  // Text sections fade in/out as we scroll
+
+  // Section 1: Intro Text (0-20%)
+  const s1Opacity = useTransform(scrollYProgress, [0.05, 0.15, 0.25], [0, 1, 0]);
+  const s1Y = useTransform(scrollYProgress, [0.05, 0.15, 0.25], [50, 0, -50]);
+
+  // Section 2: Middle (40-60%)
+  const s2Opacity = useTransform(scrollYProgress, [0.4, 0.5, 0.6], [0, 1, 0]);
+  const s2Y = useTransform(scrollYProgress, [0.4, 0.5, 0.6], [50, 0, -50]);
+
+  // Section 3: End (80-100%)
+  const s3Opacity = useTransform(scrollYProgress, [0.8, 0.9], [0, 1]);
+  const s3Scale = useTransform(scrollYProgress, [0.8, 0.9], [0.95, 1]);
+
+  return (
+    <main ref={containerRef} className="relative bg-black min-h-screen text-white font-sans selection:bg-white/30">
+
+      {/* Fixed Header */}
+      <nav className="fixed top-0 left-0 w-full p-8 z-50 mix-blend-difference">
+        <EchoLogo />
+      </nav>
+
+      {/* The Scrollable Canvas Container */}
+      <HeadphoneScroll />
+
+      {/* Scroll-linked Content Overlay */}
+      <div className="fixed inset-0 pointer-events-none z-10 flex flex-col justify-center items-center w-full h-full">
+
+        {/* 1. Initial State - Clean, just headphones.
+            User starts scrolling...
+        */}
+
+        {/* 2. First Text Reveal */}
+        <motion.div
+          style={{ opacity: s1Opacity, y: s1Y }}
+          className="absolute max-w-2xl text-center"
         >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          <h2 className="text-4xl md:text-7xl font-light tracking-tight mb-6">
+            Deconstruct<br /><span className="font-bold">Perfection</span>
+          </h2>
+          <p className="text-zinc-500 text-lg md:text-xl uppercase tracking-widest">
+            See what lies beneath
+          </p>
+        </motion.div>
+
+        {/* 3. Second Text Reveal */}
+        <motion.div
+          style={{ opacity: s2Opacity, y: s2Y }}
+          className="absolute w-full px-12 md:px-32 flex justify-between items-end"
         >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          <div className="text-left">
+            <div className="text-5xl font-bold mb-2">50mm</div>
+            <div className="text-zinc-500 uppercase tracking-wider">Titanium Drivers</div>
+          </div>
+          <div className="text-right">
+            <div className="text-5xl font-bold mb-2">0.02%</div>
+            <div className="text-zinc-500 uppercase tracking-wider">Distortion</div>
+          </div>
+        </motion.div>
+
+        {/* 4. Final CTA */}
+        <motion.div
+          style={{ opacity: s3Opacity, scale: s3Scale }}
+          className="absolute text-center pointer-events-auto"
         >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+          <h1 className="text-6xl md:text-9xl font-black tracking-tighter mb-8 leading-none">
+            ECHO
+          </h1>
+          <button className="px-12 py-5 bg-white text-black text-xl font-bold rounded-full hover:scale-105 transition-transform duration-300">
+            Pre-order Now
+          </button>
+        </motion.div>
+
+      </div>
+    </main>
   );
 }
